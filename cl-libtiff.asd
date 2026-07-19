@@ -24,3 +24,9 @@
   :components ((:file "package")
                (:file "tests"))
   :depends-on (:cl-libtiff :fiveam :cl-value-noise))
+
+(defsystem :cl-libtiff/docs
+  :name :cl-libtiff/docs
+  :author "Vasily Postnicov <shamaz.mazum@gmail.com>"
+  :license "2-clause BSD"
+  :depends-on (:cl-libtiff :codex))

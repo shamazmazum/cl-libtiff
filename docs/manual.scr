@@ -1,0 +1,122 @@
+@begin[ref=index](section)
+   @title(Overview)
+   @c(cl-libtiff) is a tiny wrapper around libtiff library for reading and
+   writing of TIFF/BigTIFF images. This wrapper currently covers only a tiny
+   fraction of libtiff API.
+   @begin(section)
+      @title(Examples)
+      @begin(section)
+         @title(Image reading)
+         Image reading may be performed using the simplest @c(read-rgba-image)
+         or @c(read-rgba-image-oriented) functions in the following manner:
+@begin[lang=lisp](code)
+(serapeum:-> read-rgba-simple ((or pathname string))
+             (values (simple-array (unsigned-byte 32) (* *)) &optional))
+(defun read-rgba-simple (name)
+  (cl-libtiff:with-open-tiff (tiff name :input)
+    (let ((h (cl-libtiff:height tiff))
+          (w (cl-libtiff:width  tiff)))
+      (cl-libtiff:read-rgba-image-oriented tiff w h :topleft))))
+@end(code)
+      Elements of the returned array are RGBA pixel value, one octet per a
+      channel. A per-channel values may be obtained with @c(split-rgba)
+      function:
+@begin[lang=lisp](code)
+(defun intensity (color)
+  (multiple-value-bind (r g b)
+      (cl-libtiff:split-rgba color)
+    (floor (+ r g b) 3)))
+@end(code)
+
+      Another possibility is to use more advanced @c(read-scanline) function for
+      per-scanline access.
+      @end(section)
+
+      @begin(section)
+         @title(Image writing)
+         In this example we write an RGB image, 8 bits per channel using planar
+         configuration (i.e. each channel is written to its own plane). Here we
+         write the image scanline-per-scanline using @c(write-scanline)
+         function.
+@begin[lang=lisp](code)
+(serapeum:-> write-rgb ((or pathname string)
+                         (simple-array (unsigned-byte 8) (* *))
+                         (simple-array (unsigned-byte 8) (* *))
+                         (simple-array (unsigned-byte 8) (* *)))
+             (values &optional))
+(defun write-rgb (name r g b)
+  ;; Verify channels have the same dimensions
+  (assert
+   (and (equalp (array-dimensions r)
+                (array-dimensions g))
+        (equalp (array-dimensions r)
+                (array-dimensions b))))
+  (let ((height (array-dimension r 0))
+        (width  (array-dimension r 1)))
+    (cl-libtiff:with-open-tiff (tiff name :output)
+      (setf (cl-libtiff:height tiff)            height
+            (cl-libtiff:width tiff)             width
+            ;; Interpret color information as RGB
+            (cl-libtiff:photometric tiff)       :rgb
+            ;; 8 bits per sample (channel)
+            (cl-libtiff:bits-per-sample tiff)   8
+            ;; 3 planes per pixel
+            (cl-libtiff:samples-per-pixel tiff) 3
+            ;; Store channel data in separate planes
+            (cl-libtiff:planar-config tiff)     :separate)
+      (let ((row (make-array (cl-libtiff:scanline-size tiff)
+                             :element-type '(unsigned-byte 8))))
+        (loop for sample in (list r g b)
+              for i from 0 by 1 do
+                (loop for j below height do
+                  (replace row (sb-ext:array-storage-vector sample)
+                           :start2 (* width j)
+                           :end2   (* width (1+ j)))
+                  (cl-libtiff:write-scanline tiff row j i))))))
+  (values))
+@end(code)
+      @end(section)
+   @end(section)
+@end(section)
+
+@begin(section)
+   @title(API)
+   @begin(section)
+      @title(Types)
+      @cl:with-package[name="cl-libtiff"](
+        @cl:doc(type open-mode)
+        @cl:doc(type planar-config)
+        @cl:doc(type photometric)
+        @cl:doc(type orientation)
+        @cl:doc(type compression)
+      )
+   @end(section)
+   @begin(section)
+      @title(Macros)
+      @cl:with-package[name="cl-libtiff"](
+        @cl:doc(macro with-open-tiff)
+      )
+   @end(section)
+   @begin(section)
+      @title(Functions)
+      @cl:with-package[name="cl-libtiff"](
+        @cl:doc(function width)
+        @cl:doc(function height)
+        @cl:doc(function bits-per-sample)
+        @cl:doc(function photometric)
+        @cl:doc(function compression)
+        @cl:doc(function image-description)
+        @cl:doc(function samples-per-pixel)
+        @cl:doc(function planar-config)
+        @cl:doc(function read-rgba-image)
+        @cl:doc(function read-rgba-image-oriented)
+        @cl:doc(function split-rgba)
+        @cl:doc(function scanline-size)
+        @cl:doc(function read-scanline)
+        @cl:doc(function write-scanline)
+        @cl:doc(function read-directory)
+        @cl:doc(function write-directory)
+        @cl:doc(function set-directory)
+      )
+   @end(section)
+@end(section)

@@ -2,6 +2,10 @@
 
 ;; Open mode
 (deftype open-mode ()
+  "Open mode for a TIFF image used in @c(with-open-tiff). Can be
+@c(:input) for input, @c(:output) and @c(:output-bigtiff) for
+output. The latter is like @c(:output) but is used for creation of an
+image in BigTIFF format."
   '(member :input :output :output-bigtiff))
 
 (serapeum:-> open-mode-to-foreign (open-mode)
@@ -16,6 +20,9 @@
 ;; Planar configuration: channels are encoded in one sample or in
 ;; different planes.
 (deftype planar-config ()
+  "Used with @c(planar-config) function to choose planar pixel data
+arrangement (when each channel is stored in its own plane). This data
+arrangement corresponds to @c(:separate) setting."
   '(member :contig :separate))
 
 (serapeum:-> planar-config-to-foreign (planar-config)
@@ -36,6 +43,8 @@
 
 ;; Photometric interpretation
 (deftype photometric ()
+  "Photometric interpretation of pixel data. The most common is
+@c(:rgb) for colorful and @c(:min-is-black) for monochrome images."
   `(member :min-is-white
            :min-is-black
            :rgb
@@ -89,6 +98,7 @@
 
 ;; Orientation type for read-rgba-image-oriented
 (deftype orientation ()
+  "Orientation to be used with @c(read-rgba-image-oriented)."
   `(member
     :topleft
     :topright
@@ -129,6 +139,7 @@
 
 ;; Compression modes (quite a long list)
 (deftype compression ()
+  "Compression modes."
   `(member :none
            :ccittrle
            :ccittfax3

@@ -108,6 +108,8 @@
   (values))
 
 (defmacro with-open-tiff ((handle-var name mode) &body body)
+  "Open an image and bound a handle to it to @c(handle-var). The
+handle is automatically destroyed when control leaves @c(body)."
   `(let ((,handle-var (tiff-open ,name ,mode)))
      (unwind-protect
           (progn ,@body)
@@ -119,6 +121,8 @@
 (serapeum:-> read-directory (tiff-handle)
              (values boolean &optional))
 (defun read-directory (handle)
+  "Set the current directory to the following directory in the
+image. Return a boolean indicating success."
   (%read-directory
    (tiff-handle-obj handle)))
 
@@ -168,43 +172,57 @@
 (serapeum:-> width (tiff-handle)
              (values (or (unsigned-byte 32) null) &optional))
 (defun width (handle)
+  "Get image width. Also comes with a setter."
   (read-tag-u32 handle +tifftag-imagewidth+))
 
 (serapeum:-> height (tiff-handle)
              (values (or (unsigned-byte 32) null) &optional))
 (defun height (handle)
+  "Get image height (length). Also comes with a setter."
   (read-tag-u32 handle +tifftag-imagelength+))
 
 (serapeum:-> bits-per-sample (tiff-handle)
              (values (or (unsigned-byte 16) null) &optional))
 (defun bits-per-sample (handle)
+  "Get image bits per sample. In planar representation an image may
+have 8 bits per sample and 3 samples to encode a pixel. Also comes
+with a setter."
   (read-tag-u16 handle +tifftag-bitspersample+))
 
 (serapeum:-> photometric (tiff-handle)
              (values (or photometric null) &optional))
 (defun photometric (handle)
+  "Get photometric representation of image's color information. Also
+comes with a setter."
   (let ((photometric (read-tag-u16 handle +tifftag-photometric+)))
     (if photometric (photometric-from-foreign photometric))))
 
 (serapeum:-> compression (tiff-handle)
              (values (or compression null) &optional))
 (defun compression (handle)
+  "Get image compression. Also comes with a setter."
   (let ((compression (read-tag-u16 handle +tifftag-compression+)))
     (if compression (compression-from-foreign compression))))
 
 (serapeum:-> image-description (tiff-handle)
              (values (or string null) &optional))
 (defun image-description (handle)
+  "Get image description. Also comes with a setter."
   (read-tag-string handle +tifftag-imagedescription+))
 
 (serapeum:-> samples-per-pixel (tiff-handle)
              (values (or (unsigned-byte 16) null) &optional))
 (defun samples-per-pixel (handle)
+  "Get samples per pixel. Also comes with a setter. E.g. RGB image may
+have 3 samples per pixel."
   (read-tag-u16 handle +tifftag-samplesperpixel+))
 
 (serapeum:-> planar-config (tiff-handle)
              (values (or planar-config null) &optional))
 (defun planar-config (handle)
+  "Get planar config. An image is planar if this function returns
+@c(:separate) or 'ordinary' (e.g. true color) is it returns
+@c(:contig)."
   (let ((planar-config (read-tag-u16 handle +tifftag-planarconfig+)))
     (if planar-config (planar-config-from-foreign planar-config))))
 
@@ -221,6 +239,8 @@
                               &optional boolean)
              (values (simple-array (unsigned-byte 32) (* *)) &optional))
 (defun read-rgba-image (handle width height &optional (stop-on-error-p t))
+  "Read a rectangle from the current directory in the image in 32 bit
+RGBA format. This is a full equivalent of @c(TIFFReadRGBAImage)."
   (let ((image (make-array (list height width)
                            :element-type '(unsigned-byte 32))))
     (with-pointer-to-vector-data (ptr (sb-ext:array-storage-vector image))
@@ -247,6 +267,9 @@
              (values (simple-array (unsigned-byte 32) (* *)) &optional))
 (defun read-rgba-image-oriented (handle width height orientation
                                  &optional (stop-on-error-p t))
+  "Read a rectangle from the current directory in the image in 32 bit
+RGBA format possibly making orientation conversion. This is a full
+equivalent of @c(TIFFReadRGBAImageOriented)."
   (let ((image (make-array (list height width)
                            :element-type '(unsigned-byte 32))))
     (with-pointer-to-vector-data (ptr (sb-ext:array-storage-vector image))
@@ -266,6 +289,9 @@
                      &optional))
 (declaim (inline split-rgba))
 (defun split-rgba (color)
+  "Return 4 values each for red, green, blue and alpha channels of a
+pixel from an array returned by @c(read-rgba-image) or
+@c(read-rgba-image-oriented)."
   (values (ldb (byte 8  0) color)
           (ldb (byte 8  8) color)
           (ldb (byte 8 16) color)
@@ -277,6 +303,7 @@
 (serapeum:-> scanline-size (tiff-handle)
              (values (unsigned-byte 64) &optional))
 (defun scanline-size (handle)
+  "Return size of a scanline in bytes."
   (%scanline-size
    (tiff-handle-obj handle)))
 
@@ -294,6 +321,8 @@
 (serapeum:-> read-scanline (tiff-handle scanline (unsigned-byte 32) (unsigned-byte 16))
              (values &optional))
 (defun read-scanline (handle vector row sample)
+  "Read a scanline from the current directory. This is a full
+equivalent of @c(TIFFReadScanline)."
   (when (< (length vector) (scanline-size handle))
     (error 'tiff-error :message "Vector is too short"))
   (with-pointer-to-vector-data (ptr vector)
@@ -390,6 +419,8 @@
 (serapeum:-> write-scanline (tiff-handle scanline (unsigned-byte 32) (unsigned-byte 16))
              (values &optional))
 (defun write-scanline (handle vector row sample)
+  "Write a scanline to the current directory. This is a full
+equivalent of @c(TIFFWriteScanline)."
   (with-pointer-to-vector-data (ptr vector)
     (let ((result (%write-scanline
                    (tiff-handle-obj handle) ptr
@@ -403,6 +434,9 @@
 (serapeum:-> write-directory (tiff-handle)
              (values boolean &optional))
 (defun write-directory (handle)
+  "Write the current directory to the image. This function is
+automatically called when the image is closed. All subsequent write
+operations will begin with a new directory."
   (%write-directory
    (tiff-handle-obj handle)))
 
@@ -413,6 +447,7 @@
 (serapeum:-> set-directory (tiff-handle (unsigned-byte 32))
              (values boolean &optional))
 (defun set-directory (handle directory)
+  "Set the current directory to @c(directory)."
   (%set-directory
    (tiff-handle-obj handle)
    directory))
