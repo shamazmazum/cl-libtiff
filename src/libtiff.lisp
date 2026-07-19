@@ -90,8 +90,6 @@
 
 (defwrapper tiff-handle)
 
-(deftype open-mode () '(member :input :output))
-
 (serapeum:-> tiff-open ((or pathname string) open-mode)
              (values tiff-handle &optional))
 (defun tiff-open (pathname mode)
@@ -99,9 +97,7 @@
     (set-error-handler options)
     (let ((pointer (%tiff-open (uiop:native-namestring
                                 (pathname pathname))
-                               (case mode
-                                 (:input  "r")
-                                 (:output "w"))
+                               (open-mode-to-foreign mode)
                                (open-options-obj options))))
       (tiff-handle pointer))))
 

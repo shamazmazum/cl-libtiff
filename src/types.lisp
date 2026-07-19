@@ -1,5 +1,18 @@
 (in-package :cl-libtiff)
 
+;; Open mode
+(deftype open-mode ()
+  '(member :input :output :output-bigtiff))
+
+(serapeum:-> open-mode-to-foreign (open-mode)
+             (values string &optional))
+(defun open-mode-to-foreign (mode)
+  (declare (optimize (speed 3)))
+  (case mode
+    (:input          "r")
+    (:output         "w")
+    (:output-bigtiff "w8")))
+
 ;; Planar configuration: channels are encoded in one sample or in
 ;; different planes.
 (deftype planar-config ()

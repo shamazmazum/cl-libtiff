@@ -3,6 +3,7 @@
   (:export #:with-open-tiff
            ;; Types
            #:tiff-handle
+           #:open-mode
            #:planar-config
            #:photometric
            #:compression
