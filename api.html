@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+  API &ndash; cl-libtiff
+</title>
+    <link rel="stylesheet" href="static/style.css"/>
+    
+  <link rel="stylesheet" href="static/highlight.css"/>
+  <script src="static/highlight.js"></script>
+  <script src="static/load-mathjax.js" async></script>
+  <style>
+   /* Highlight the current top-level TOC item, and hide the TOC of all other items */
+
+   .toc a[data-node="api"] {
+       color: #AD3108;
+   }
+
+   .toc ol {
+       display: none;
+   }
+
+   .toc > ol {
+       display: block;
+   }
+
+   .toc li a[data-node="api"] + ol {
+       display: block;
+   }
+
+   .toc li a[data-node="api"] + ol li {
+       font-size: 16px;
+       margin: 0 10px;
+   }
+
+   .toc li a[active] + ol li:first-child {
+       margin-top: 5px;
+   }
+  </style>
+
+  </head>
+  <body>
+    
+  <h1 class="doc-title">cl-libtiff » API</h1>
+  <article id="article" data-section="api">
+    <aside>
+      <ol class="toc"><li><a href="index.html" data-node="index">Overview</a><ol><li><a href="index.html#examples" data-node="examples">Examples</a><ol><li><a href="index.html#image-reading" data-node="image-reading">Image reading</a></li><li><a href="index.html#image-writing" data-node="image-writing">Image writing</a></li></ol></li></ol></li><li><a href="api.html" data-node="api">API</a><ol><li><a href="api.html#types" data-node="types">Types</a></li><li><a href="api.html#macros" data-node="macros">Macros</a></li><li><a href="api.html#functions" data-node="functions">Functions</a></li></ol></li></ol>
+    </aside>
+    <main class="codex-section">
+      
+   <h1 id="types">Types</h1>
+      
+        <div class="codex-doc-node codex-type"><code class="codex-name">open-mode</code><code class="codex-type-def">(nil (quote (member :input :output :output-bigtiff)))</code><div class="codex-docstring">Open mode for a TIFF image used in <code>with-open-tiff</code>. Can be
+<code>:input</code> for input, <code>:output</code> and <code>:output-bigtiff</code> for
+output. The latter is like <code>:output</code> but is used for creation of an
+image in BigTIFF format.</div></div>
+        <div class="codex-doc-node codex-type"><code class="codex-name">planar-config</code><code class="codex-type-def">(nil (quote (member :contig :separate)))</code><div class="codex-docstring">Used with <code>planar-config</code> function to choose planar pixel data
+arrangement (when each channel is stored in its own plane). This data
+arrangement corresponds to <code>:separate</code> setting.</div></div>
+        <div class="codex-doc-node codex-type"><code class="codex-name">photometric</code><code class="codex-type-def">(nil (sb-int:quasiquote (member :min-is-white :min-is-black :rgb :palette :mask :separated :ycbcr :cielab :icclab :itulab :cfa :logl :logluv)))</code><div class="codex-docstring">Photometric interpretation of pixel data. The most common is
+<code>:rgb</code> for colorful and <code>:min-is-black</code> for monochrome images.</div></div>
+        <div class="codex-doc-node codex-type"><code class="codex-name">orientation</code><code class="codex-type-def">(nil (sb-int:quasiquote (member :topleft :topright :botright :botleft :lefttop :righttop :rightbot :leftbot)))</code><div class="codex-docstring">Orientation to be used with <code>read-rgba-image-oriented</code>.</div></div>
+        <div class="codex-doc-node codex-type"><code class="codex-name">compression</code><code class="codex-type-def">(nil (sb-int:quasiquote (member :none :ccittrle :ccittfax3 :ccittfax4 :lzw :ojpeg :jpeg :t85 :t43 :next :ccittrlew :packbits :thunderscan :it8ctpad :it8lw :it8mp :it8bl :pixarfilm :pixarlog :deflate :adobe-deflate :dcs :jbig :sgilog :sgilog24 :jp2000 :lerc :lzma :zstd :webp :jxl :jxl-dng-1-7)))</code><div class="codex-docstring">Compression modes.</div></div>
+      
+   
+   <h1 id="macros">Macros</h1>
+      
+        <div class="codex-doc-node codex-operator codex-macro"><code class="codex-name">with-open-tiff</code><code class="codex-lambda-list">((handle-var name mode) &amp;body body)</code><div class="codex-docstring">Open an image and bound a handle to it to <code>handle-var</code>. The
+handle is automatically destroyed when control leaves <code>body</code>.</div></div>
+      
+   
+   <h1 id="functions">Functions</h1>
+      
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">width</code><code class="codex-lambda-list">(handle)</code><div class="codex-docstring">Get image width. Also comes with a setter.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">height</code><code class="codex-lambda-list">(handle)</code><div class="codex-docstring">Get image height (length). Also comes with a setter.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">bits-per-sample</code><code class="codex-lambda-list">(handle)</code><div class="codex-docstring">Get image bits per sample. In planar representation an image may
+have 8 bits per sample and 3 samples to encode a pixel. Also comes
+with a setter.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">photometric</code><code class="codex-lambda-list">(handle)</code><div class="codex-docstring">Get photometric representation of image's color information. Also
+comes with a setter.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">compression</code><code class="codex-lambda-list">(handle)</code><div class="codex-docstring">Get image compression. Also comes with a setter.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">image-description</code><code class="codex-lambda-list">(handle)</code><div class="codex-docstring">Get image description. Also comes with a setter.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">samples-per-pixel</code><code class="codex-lambda-list">(handle)</code><div class="codex-docstring">Get samples per pixel. Also comes with a setter. E.g. RGB image may
+have 3 samples per pixel.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">planar-config</code><code class="codex-lambda-list">(handle)</code><div class="codex-docstring">Get planar config. An image is planar if this function returns
+<code>:separate</code> or 'ordinary' (e.g. true color) is it returns
+<code>:contig</code>.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">read-rgba-image</code><code class="codex-lambda-list">(handle width height &amp;optional (stop-on-error-p t))</code><div class="codex-docstring">Read a rectangle from the current directory in the image in 32 bit
+RGBA format. This is a full equivalent of <code>TIFFReadRGBAImage</code>.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">read-rgba-image-oriented</code><code class="codex-lambda-list">(handle width height orientation &amp;optional (stop-on-error-p t))</code><div class="codex-docstring">Read a rectangle from the current directory in the image in 32 bit
+RGBA format possibly making orientation conversion. This is a full
+equivalent of <code>TIFFReadRGBAImageOriented</code>.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">split-rgba</code><code class="codex-lambda-list">(color)</code><div class="codex-docstring">Return 4 values each for red, green, blue and alpha channels of a
+pixel from an array returned by <code>read-rgba-image</code> or
+<code>read-rgba-image-oriented</code>.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">scanline-size</code><code class="codex-lambda-list">(handle)</code><div class="codex-docstring">Return size of a scanline in bytes.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">read-scanline</code><code class="codex-lambda-list">(handle vector row sample)</code><div class="codex-docstring">Read a scanline from the current directory. This is a full
+equivalent of <code>TIFFReadScanline</code>.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">write-scanline</code><code class="codex-lambda-list">(handle vector row sample)</code><div class="codex-docstring">Write a scanline to the current directory. This is a full
+equivalent of <code>TIFFWriteScanline</code>.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">read-directory</code><code class="codex-lambda-list">(handle)</code><div class="codex-docstring">Set the current directory to the following directory in the
+image. Return a boolean indicating success.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">write-directory</code><code class="codex-lambda-list">(handle)</code><div class="codex-docstring">Write the current directory to the image. This function is
+automatically called when the image is closed. All subsequent write
+operations will begin with a new directory.</div></div>
+        <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">set-directory</code><code class="codex-lambda-list">(handle directory)</code><div class="codex-docstring">Set the current directory to <code>directory</code>.</div></div>
+      
+   
+
+    </main>
+  </article>
+  <footer>
+    <div class="info">
+      Created with <a href="https://github.com/CommonDoc/codex">Codex</a>.
+    </div>
+  </footer>
+  <script>
+   HighlightLisp.highlight_auto();
+  </script>
+
+  </body>
+</html>

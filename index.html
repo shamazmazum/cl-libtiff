@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+  Overview &ndash; cl-libtiff
+</title>
+    <link rel="stylesheet" href="static/style.css"/>
+    
+  <link rel="stylesheet" href="static/highlight.css"/>
+  <script src="static/highlight.js"></script>
+  <script src="static/load-mathjax.js" async></script>
+  <style>
+   /* Highlight the current top-level TOC item, and hide the TOC of all other items */
+
+   .toc a[data-node="index"] {
+       color: #AD3108;
+   }
+
+   .toc ol {
+       display: none;
+   }
+
+   .toc > ol {
+       display: block;
+   }
+
+   .toc li a[data-node="index"] + ol {
+       display: block;
+   }
+
+   .toc li a[data-node="index"] + ol li {
+       font-size: 16px;
+       margin: 0 10px;
+   }
+
+   .toc li a[active] + ol li:first-child {
+       margin-top: 5px;
+   }
+  </style>
+
+  </head>
+  <body>
+    
+  <h1 class="doc-title">cl-libtiff » Overview</h1>
+  <article id="article" data-section="index">
+    <aside>
+      <ol class="toc"><li><a href="index.html" data-node="index">Overview</a><ol><li><a href="index.html#examples" data-node="examples">Examples</a><ol><li><a href="index.html#image-reading" data-node="image-reading">Image reading</a></li><li><a href="index.html#image-writing" data-node="image-writing">Image writing</a></li></ol></li></ol></li><li><a href="api.html" data-node="api">API</a><ol><li><a href="types.html" data-node="types">Types</a></li><li><a href="macros.html" data-node="macros">Macros</a></li><li><a href="functions.html" data-node="functions">Functions</a></li></ol></li></ol>
+    </aside>
+    <main class="codex-section">
+      
+   <code>cl-libtiff</code> is a tiny wrapper around libtiff library for reading and
+   writing of TIFF/BigTIFF images. This wrapper currently covers only a tiny
+   fraction of libtiff API.
+   <h1 id="examples">Examples</h1><p>
+      </p><h2 id="image-reading">Image reading</h2><p>
+         Image reading may be performed using the simplest <code>read-rgba-image</code>
+         or <code>read-rgba-image-oriented</code> functions in the following manner:
+</p><pre><code class="lisp">(serapeum:-&gt; read-rgba-simple ((or pathname string))
+             (values (simple-array (unsigned-byte 32)(* *)) &amp;optional))
+(defun read-rgba-simple (name)
+  (cl-libtiff:with-open-tiff (tiff name :input)
+    (let ((h (cl-libtiff:height tiff))
+          (w (cl-libtiff:width  tiff)))
+      (cl-libtiff:read-rgba-image-oriented tiff w h :topleft))))
+</code></pre><p>
+      Elements of the returned array are RGBA pixel value, one octet per a
+      channel. A per-channel values may be obtained with <code>split-rgba</code>
+      function:
+</p><pre><code class="lisp">(defun intensity (color)
+  (multiple-value-bind (r g b)
+      (cl-libtiff:split-rgba color)
+    (floor (+ r g b) 3)))
+</code></pre><p>      Another possibility is to use more advanced <code>read-scanline</code> function for
+      per-scanline access.
+      </p><p>      </p><h2 id="image-writing">Image writing</h2>
+         In this example we write an RGB image, 8 bits per channel using planar
+         configuration (i.e. each channel is written to its own plane). Here we
+         write the image scanline-per-scanline using <code>write-scanline</code>
+         function.
+<pre><code class="lisp">(serapeum:-&gt; write-rgb ((or pathname string)
+                         (simple-array (unsigned-byte 8)(* *))
+                         (simple-array (unsigned-byte 8)(* *))
+                         (simple-array (unsigned-byte 8)(* *)))
+             (values &amp;optional))
+(defun write-rgb (name r g b)
+  ;; Verify channels have the same dimensions
+  (assert
+   (and (equalp (array-dimensions r)
+                (array-dimensions g))
+        (equalp (array-dimensions r)
+                (array-dimensions b))))
+  (let ((height (array-dimension r 0))
+        (width  (array-dimension r 1)))
+    (cl-libtiff:with-open-tiff (tiff name :output)
+      (setf (cl-libtiff:height tiff)            height
+            (cl-libtiff:width tiff)             width
+            ;; Interpret color information as RGB
+            (cl-libtiff:photometric tiff)       :rgb
+            ;; 8 bits per sample (channel)
+            (cl-libtiff:bits-per-sample tiff)   8
+            ;; 3 planes per pixel
+            (cl-libtiff:samples-per-pixel tiff) 3
+            ;; Store channel data in separate planes
+            (cl-libtiff:planar-config tiff)     :separate)
+      (let ((row (make-array (cl-libtiff:scanline-size tiff)
+                             :element-type '(unsigned-byte 8))))
+        (loop for sample in (list r g b)
+              for i from 0 by 1 do
+                (loop for j below height do
+                  (replace row (sb-ext:array-storage-vector sample)
+                           :start2 (* width j)
+                           :end2   (* width (1+ j)))
+                  (cl-libtiff:write-scanline tiff row j i))))))
+  (values))
+</code></pre>
+      <p>
+   </p>
+
+    </main>
+  </article>
+  <footer>
+    <div class="info">
+      Created with <a href="https://github.com/CommonDoc/codex">Codex</a>.
+    </div>
+  </footer>
+  <script>
+   HighlightLisp.highlight_auto();
+  </script>
+
+  </body>
+</html>
