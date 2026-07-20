@@ -77,6 +77,14 @@
 @end(code)
       @end(section)
    @end(section)
+
+   @begin(section)
+      @title(Differences with libtiff)
+      In @c(libtiff) you have two functions to manipulate image tags:
+      @c(TIFFGetField) and @c(TIFFSetField). In @c(cl-libtiff) these functions
+      are split into one function per tag (each function having its setter
+      counterpart). This is done to easy type checking / inference.
+   @end(section)
 @end(section)
 
 @begin(section)
