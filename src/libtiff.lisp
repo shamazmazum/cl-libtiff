@@ -126,10 +126,14 @@ image. Return a boolean indicating success."
   (%read-directory
    (tiff-handle-obj handle)))
 
-(defcfun (%get-field "TIFFGetField") :boolean
+(defcfun (%%get-field "TIFFGetField") :boolean
   (handle :pointer)
   (tag    :uint32)
-  (ptr    :pointer))
+  &rest)
+
+(declaim (inline %get-field/1))
+(defun %get-field/1 (handle tag ptr)
+  (%%get-field handle tag :pointer ptr))
 
 (defconstant +TIFFTAG-IMAGEWIDTH+       256)
 (defconstant +TIFFTAG-IMAGELENGTH+      257)
@@ -144,7 +148,7 @@ image. Return a boolean indicating success."
              (values (or (unsigned-byte 16) null) &optional))
 (defun read-tag-u16 (handle tag)
   (with-foreign-object (ptr :uint16)
-    (let ((result (%get-field
+    (let ((result (%get-field/1
                    (tiff-handle-obj handle)
                    tag ptr)))
       (if result (mem-ref ptr :uint16)))))
@@ -153,7 +157,7 @@ image. Return a boolean indicating success."
              (values (or (unsigned-byte 32) null) &optional))
 (defun read-tag-u32 (handle tag)
   (with-foreign-object (ptr :uint32)
-    (let ((result (%get-field
+    (let ((result (%get-field/1
                    (tiff-handle-obj handle)
                    tag ptr)))
       (if result (mem-ref ptr :uint32)))))
@@ -162,7 +166,7 @@ image. Return a boolean indicating success."
              (values (or string null) &optional))
 (defun read-tag-string (handle tag)
   (with-foreign-object (ptr '(:pointer :string))
-    (let ((result (%get-field
+    (let ((result (%get-field/1
                    (tiff-handle-obj handle)
                    tag ptr)))
       (if result
