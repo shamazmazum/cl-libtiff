@@ -47,14 +47,14 @@
   <h1 class="doc-title">cl-libtiff » Overview</h1>
   <article id="article" data-section="index">
     <aside>
-      <ol class="toc"><li><a href="index.html" data-node="index">Overview</a><ol><li><a href="index.html#examples" data-node="examples">Examples</a><ol><li><a href="index.html#image-reading" data-node="image-reading">Image reading</a></li><li><a href="index.html#image-writing" data-node="image-writing">Image writing</a></li></ol></li></ol></li><li><a href="api.html" data-node="api">API</a><ol><li><a href="types.html" data-node="types">Types</a></li><li><a href="macros.html" data-node="macros">Macros</a></li><li><a href="functions.html" data-node="functions">Functions</a></li></ol></li></ol>
+      <ol class="toc"><li><a href="index.html" data-node="index">Overview</a><ol><li><a href="index.html#examples" data-node="examples">Examples</a><ol><li><a href="index.html#image-reading" data-node="image-reading">Image reading</a></li><li><a href="index.html#image-writing" data-node="image-writing">Image writing</a></li></ol></li><li><a href="index.html#differences-with-libtiff" data-node="differences-with-libtiff">Differences with libtiff</a></li></ol></li><li><a href="api.html" data-node="api">API</a><ol><li><a href="types.html" data-node="types">Types</a></li><li><a href="macros.html" data-node="macros">Macros</a></li><li><a href="functions.html" data-node="functions">Functions</a></li></ol></li></ol>
     </aside>
     <main class="codex-section">
-      
+      <p>
    <code>cl-libtiff</code> is a tiny wrapper around libtiff library for reading and
    writing of TIFF/BigTIFF images. This wrapper currently covers only a tiny
    fraction of libtiff API.
-   <h1 id="examples">Examples</h1><p>
+   </p><h1 id="examples">Examples</h1><p>
       </p><h2 id="image-reading">Image reading</h2><p>
          Image reading may be performed using the simplest <code>read-rgba-image</code>
          or <code>read-rgba-image-oriented</code> functions in the following manner:
@@ -117,8 +117,13 @@
   (values))
 </code></pre>
       <p>
-   </p>
-
+   </p><p>   </p><h1 id="differences-with-libtiff">Differences with libtiff</h1>
+      In <code>libtiff</code> you have two functions to manipulate image tags:
+      <code>TIFFGetField</code> and <code>TIFFSetField</code>. In <code>cl-libtiff</code> these functions
+      are split into one function per tag (each function having its setter
+      counterpart). This is done to easy type checking / inference.
+   <p>
+</p>
     </main>
   </article>
   <footer>
