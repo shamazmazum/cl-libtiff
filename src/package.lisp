@@ -15,7 +15,7 @@
            #+nil
            #:photometric
            #+nil
-           compression
+           #:compression
            #:image-description
            #:samples-per-pixel
            #:planar-config
