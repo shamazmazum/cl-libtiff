@@ -1,6 +1,6 @@
 (defsystem :cl-libtiff
   :name :cl-libtiff
-  :version "0.1"
+  :version "0.1.1"
   :author "Vasily Postnicov <shamaz.mazum@gmail.com>"
   :description "A wrapper around libtiff"
   :license "2-clause BSD"
